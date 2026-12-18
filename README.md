@@ -76,6 +76,10 @@ Each one finds your resume on its own — a path, a `*resume*` / `*cv*` file in 
 
 **The agent never invents numbers.** Before rewriting, it lists every bullet lacking a metric and asks you for all of them in one batch. For anything you can't recall it offers a relative framing ("cut deploy time from hours to minutes"), a scope framing, or an explicit `[verify before sending]` placeholder. It only writes a numeric estimate if you ask, marked `[estimate, verify before sending]` — a fabricated metric on a resume is a fireable offense discovered later. Same rule on keywords: it won't suggest one your actual work can't support, so there's nothing to stuff.
 
+## Job hunt agent (works today)
+
+[`skills/job-hunt-agent`](skills/job-hunt-agent/README.md) runs the whole loop in Claude Code right now, without the app: it applies to fitting remote roles with your resume and standard answers, keeps a screenshot of every submission, follows up on replies, and tracks everything in a private CRM dashboard Artifact, with a full run three times a day and an hourly sweep for fresh postings. Install steps and rules are in its README.
+
 ## Applying beyond the APIs
 
 Only a minority of jobs can be applied to over an API. The rest — Workday, iCIMS, every hand-rolled company career page — have a web form and nothing else. Restricting the tool to API-submittable postings throws away most of the deck, so there's a second path ([docs/14](docs/14-browser-agent.md)):

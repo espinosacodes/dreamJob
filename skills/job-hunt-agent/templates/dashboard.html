@@ -1,0 +1,560 @@
+<title>Job Hunt CRM</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: CRM shell, left nav + record tables, detail drawer on the right */
+:root {
+  --bg:#fff; --side:#fafafa; --hover:#f4f4f5; --line:#ececee; --text:#1d1d1f; --muted:#8a8a93; --soft:#5f5f68;
+  --accent:#2f6bff; --accent-x:#fff; --red:#d93636; --red-bg:#fdeeee; --green:#1f8a4c; --shade:rgba(20,20,30,.28);
+  --t-blue:#e8f0ff; --t-blue-x:#2350c8; --t-green:#e6f6ea; --t-green-x:#1f7a3a; --t-amber:#fdf3dc; --t-amber-x:#8a5a00;
+  --t-purple:#f1eafe; --t-purple-x:#6b3fc4; --t-pink:#fde9f1; --t-pink-x:#b02a63; --t-gray:#f0f0f2; --t-gray-x:#55555e;
+  --t-red:#fdeaea; --t-red-x:#b42323; --t-teal:#e3f6f6; --t-teal-x:#13706f;
+  --font: Geist, ui-sans-serif, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg:#141416; --side:#1a1a1d; --hover:#222226; --line:#2a2a2f; --text:#ececef; --muted:#85858f; --soft:#a8a8b2;
+  --accent:#6b95ff; --accent-x:#0d1020; --red:#ff7070; --red-bg:#3a1b1b; --green:#5fd08a; --shade:rgba(0,0,0,.55);
+  --t-blue:#1d2a48; --t-blue-x:#9db8ff; --t-green:#183224; --t-green-x:#7fd69a; --t-amber:#3a2e12; --t-amber-x:#f2c86a;
+  --t-purple:#2b2142; --t-purple-x:#c4a8ff; --t-pink:#3a1c2a; --t-pink-x:#f39ac0; --t-gray:#26262b; --t-gray-x:#b5b5be;
+  --t-red:#3a1b1b; --t-red-x:#ff9a9a; --t-teal:#163232; --t-teal-x:#7fd6d4; color-scheme:dark; } }
+:root[data-theme="dark"] {
+  --bg:#141416; --side:#1a1a1d; --hover:#222226; --line:#2a2a2f; --text:#ececef; --muted:#85858f; --soft:#a8a8b2;
+  --accent:#6b95ff; --accent-x:#0d1020; --red:#ff7070; --red-bg:#3a1b1b; --green:#5fd08a; --shade:rgba(0,0,0,.55);
+  --t-blue:#1d2a48; --t-blue-x:#9db8ff; --t-green:#183224; --t-green-x:#7fd69a; --t-amber:#3a2e12; --t-amber-x:#f2c86a;
+  --t-purple:#2b2142; --t-purple-x:#c4a8ff; --t-pink:#3a1c2a; --t-pink-x:#f39ac0; --t-gray:#26262b; --t-gray-x:#b5b5be;
+  --t-red:#3a1b1b; --t-red-x:#ff9a9a; --t-teal:#163232; --t-teal-x:#7fd6d4; color-scheme:dark; }
+* { box-sizing:border-box; }
+html, body { height:100%; }
+body { margin:0; background:var(--bg); color:var(--text); font:14px/1.4 var(--font); font-variant-numeric:tabular-nums; }
+a { color:inherit; }
+button, select, input, textarea { font:inherit; color:inherit; }
+.app { display:flex; height:100%; }
+aside.side { width:236px; flex:none; background:var(--side); border-right:1px solid var(--line); padding:12px 10px; display:flex; flex-direction:column; gap:2px; }
+.ws { display:flex; align-items:center; gap:10px; padding:6px 8px 14px; font-weight:600; font-size:15px; }
+.ws .logo { width:26px; height:26px; border-radius:7px; background:var(--accent); color:var(--accent-x); display:grid; place-items:center; font-size:13px; }
+.nav { display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:8px; color:var(--soft); cursor:pointer; user-select:none; border:0; background:none; text-align:left; width:100%; }
+.nav:hover, .nav.on { background:var(--hover); color:var(--text); }
+.nav.on { font-weight:600; }
+.nav svg { width:16px; height:16px; flex:none; }
+.badge { margin-left:auto; font-size:11px; font-weight:700; background:var(--red); color:#fff; border-radius:999px; padding:1px 7px; }
+.count { margin-left:auto; font-size:12px; color:var(--muted); }
+.group { font-size:12px; color:var(--muted); padding:14px 10px 4px; }
+.foot { margin-top:auto; font-size:12px; color:var(--muted); padding:10px; border-top:1px solid var(--line); }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+main { flex:1; min-width:0; display:flex; flex-direction:column; }
+.view { flex:1; min-height:0; flex-direction:column; display:flex; }
+header { height:56px; flex:none; display:flex; align-items:center; padding:0 20px; border-bottom:1px solid var(--line); font-weight:600; font-size:16px; gap:10px; }
+header .sub { font-weight:400; color:var(--muted); font-size:13px; }
+.bar { display:flex; align-items:center; gap:8px; padding:12px 20px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+.btn { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--bg); color:var(--soft); border-radius:8px; padding:6px 10px; font-size:13px; cursor:pointer; }
+.btn.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-x); font-weight:600; }
+.btn.dashed { border-style:dashed; cursor:text; }
+input.btn { min-width:200px; }
+.wrap { flex:1; overflow:auto; }
+table { border-collapse:separate; border-spacing:0; width:100%; min-width:1000px; }
+th, td { border-bottom:1px solid var(--line); border-right:1px solid var(--line); padding:0 14px; height:46px; text-align:left; white-space:nowrap; }
+th { position:sticky; top:0; background:var(--bg); font-weight:500; color:var(--soft); font-size:13px; cursor:pointer; z-index:1; }
+th:hover { background:var(--hover); }
+.arrow { color:var(--muted); font-size:11px; margin-left:4px; }
+#apps tr { cursor:pointer; }
+tbody tr:hover td { background:var(--hover); }
+td.co { font-weight:500; }
+.av { display:inline-grid; place-items:center; width:22px; height:22px; border-radius:6px; color:#fff; font-size:11px; font-weight:700; margin-right:8px; vertical-align:-6px; overflow:hidden; flex:none; }
+.av img { width:100%; height:100%; object-fit:contain; background:#fff; }
+.av.lg { width:44px; height:44px; border-radius:10px; font-size:18px; margin:0; vertical-align:middle; }
+.tag { display:inline-block; padding:2px 8px; border-radius:6px; font-size:12.5px; font-weight:500; margin-right:4px; }
+.tag.blue{background:var(--t-blue);color:var(--t-blue-x)} .tag.green{background:var(--t-green);color:var(--t-green-x)}
+.tag.amber{background:var(--t-amber);color:var(--t-amber-x)} .tag.purple{background:var(--t-purple);color:var(--t-purple-x)}
+.tag.pink{background:var(--t-pink);color:var(--t-pink-x)} .tag.gray{background:var(--t-gray);color:var(--t-gray-x)}
+.tag.red{background:var(--t-red);color:var(--t-red-x)} .tag.teal{background:var(--t-teal);color:var(--t-teal-x)}
+.cam { color:var(--muted); font-size:12px; }
+.dot { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:8px; vertical-align:1px; background:var(--muted); }
+.dot.hot { background:var(--red); } .dot.ok { background:var(--green); }
+.link { text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--muted); }
+.muted { color:var(--muted); }
+tfoot td { color:var(--muted); font-size:13px; border-bottom:0; cursor:default; }
+.cards { padding:20px; display:grid; gap:12px; max-width:880px; }
+.card { border:1px solid var(--line); border-radius:12px; padding:14px 16px; display:flex; gap:14px; align-items:flex-start; }
+.card.urgent { border-color:var(--red); background:var(--red-bg); }
+.card .body { flex:1; min-width:0; }
+.card .meta { font-size:12px; color:var(--muted); margin-bottom:4px; }
+.card .t { font-weight:600; margin-bottom:3px; }
+.card .d { color:var(--soft); font-size:13px; white-space:pre-wrap; }
+.card .ops { display:flex; gap:8px; flex:none; flex-wrap:wrap; justify-content:flex-end; }
+.card a.btn { text-decoration:none; }
+.empty { padding:32px 20px; color:var(--muted); }
+.compose { padding:20px 20px 0; display:grid; gap:8px; max-width:880px; }
+.compose textarea { width:100%; min-height:72px; border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--bg); resize:vertical; }
+.row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.drawer-shade { position:fixed; inset:0; background:var(--shade); z-index:5; }
+.drawer { position:fixed; top:0; right:0; bottom:0; width:min(560px, 100%); background:var(--bg); border-left:1px solid var(--line); z-index:6; display:flex; flex-direction:column; }
+.drawer .hd { display:flex; gap:14px; align-items:center; padding:16px 20px; border-bottom:1px solid var(--line); padding-top:calc(16px + env(safe-area-inset-top, 0px)); }
+.drawer .hd .t { font-weight:600; font-size:16px; } .drawer .hd .s { color:var(--muted); font-size:13px; }
+.drawer .hd .x { margin-left:auto; }
+.drawer .bd { flex:1; overflow:auto; padding:16px 20px 28px; display:grid; gap:18px; align-content:start; }
+.kv { display:grid; grid-template-columns:130px 1fr; gap:8px 12px; font-size:13px; margin:0; }
+.kv dt { color:var(--muted); } .kv dd { margin:0; min-width:0; overflow-wrap:anywhere; }
+.sec h4 { margin:0 0 8px; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:600; }
+.sec p { margin:0; white-space:pre-wrap; color:var(--soft); font-size:13px; }
+.shot { display:block; width:100%; border:1px solid var(--line); border-radius:10px; }
+.edit { display:grid; gap:8px; }
+.edit textarea { width:100%; min-height:80px; border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--bg); resize:vertical; }
+.saved { font-size:12px; color:var(--green); }
+.notice { margin:12px 20px 0; padding:10px 14px; border-radius:10px; background:var(--t-amber); color:var(--t-amber-x); font-size:13px; }
+.metrics { padding:20px; display:grid; gap:24px; max-width:1040px; }
+.kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; }
+.kpi { border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+.kpi .n { font-size:28px; font-weight:600; letter-spacing:-.01em; }
+.kpi .l { font-size:12.5px; color:var(--muted); margin-top:2px; }
+.kpi .r { font-size:12.5px; color:var(--soft); margin-top:6px; }
+.panel h3 { margin:0 0 10px; font-size:13px; font-weight:600; color:var(--soft); }
+.funnel { display:grid; gap:8px; }
+.frow { display:grid; grid-template-columns:150px 1fr 70px; gap:12px; align-items:center; font-size:13px; }
+.track { height:22px; background:var(--hover); border-radius:6px; overflow:hidden; }
+.fill { height:100%; background:var(--accent); border-radius:6px; min-width:2px; }
+.fill.g { background:var(--green); } .fill.r { background:var(--red); } .fill.m { background:var(--muted); }
+.days { display:flex; align-items:flex-end; gap:6px; height:140px; border-bottom:1px solid var(--line); padding-top:16px; }
+.day { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:4px; height:100%; min-width:0; }
+.day .b { width:100%; max-width:34px; background:var(--accent); border-radius:5px 5px 0 0; min-height:1px; }
+.day .v { font-size:11px; color:var(--soft); }
+.dlabels { display:flex; gap:6px; } .dlabels span { flex:1; text-align:center; font-size:10.5px; color:var(--muted); min-width:0; overflow:hidden; }
+.mt { min-width:0; } .mt th { cursor:default; } .mt th:hover { background:var(--bg); }
+.mt td, .mt th { height:38px; }
+.vhow { padding:16px 20px 0; max-width:880px; display:grid; gap:8px; color:var(--soft); font-size:13px; }
+.vhow p { margin:0; } .vhow code, .vcard code { font-size:12px; background:var(--hover); padding:1px 5px; border-radius:5px; overflow-wrap:anywhere; }
+.vcard { border:1px solid var(--line); border-radius:12px; padding:14px 16px; display:grid; gap:12px; }
+.vcard.urgent { border-color:var(--red); }
+.vcard.done { opacity:.55; }
+.vcard .top { display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap; }
+.vcard .top .body { flex:1; min-width:0; }
+.vcard .t { font-weight:600; font-size:15px; } .vcard .s { color:var(--muted); font-size:13px; margin-top:2px; }
+.vcard h4 { margin:0 0 6px; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:600; }
+.vcard ol { margin:0; padding-left:1.2em; display:grid; gap:3px; color:var(--soft); font-size:13px; }
+.vcard .tips { background:var(--t-teal); color:var(--t-teal-x); border-radius:10px; padding:10px 12px; font-size:13px; white-space:pre-wrap; }
+.vcard .script { white-space:pre-wrap; font-size:14px; line-height:1.55; border-left:3px solid var(--line); padding-left:12px; max-width:68ch; }
+#tp { position:fixed; inset:0; background:#0d0f12; color:#f4f3ee; display:flex; flex-direction:column; z-index:20; }
+#tp .tpbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; background:#000; }
+#tp .tpbar .btn { background:#1d2127; color:#f4f3ee; border-color:#3a3f47; }
+#tp .tpbar b { margin-right:auto; }
+#tpText { flex:1; overflow-y:auto; padding:30vh 8vw 60vh; font-size:clamp(26px, 4vw, 44px); line-height:1.45; white-space:pre-wrap; }
+#tp .guide { position:absolute; left:0; right:0; top:34%; height:2px; background:rgba(255,112,112,.55); pointer-events:none; }
+@media (max-width:760px) {
+  .metrics { padding-inline:16px; } .frow { grid-template-columns:110px 1fr 56px; }
+  .app { flex-direction:column; } aside.side { width:auto; flex-direction:row; overflow-x:auto; border-right:0; border-bottom:1px solid var(--line); padding:8px 16px; }
+  .ws, .group, .foot { display:none; } .nav { white-space:nowrap; width:auto; }
+  header, .bar { padding-inline:16px; } .cards, .compose { padding-inline:16px; } input.btn { min-width:0; flex:1; }
+  .kv { grid-template-columns:1fr; } .card { flex-direction:column; } .card .ops { justify-content:flex-start; }
+}
+@media (prefers-reduced-motion: no-preference) { .drawer { animation:slide .18s ease-out; } @keyframes slide { from { transform:translateX(24px); opacity:.6; } } }
+</style>
+
+<div class="app">
+<aside class="side">
+  <div class="ws"><span class="logo">J</span>Job Hunt</div>
+  <button class="nav on" data-view="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>Te toca<span class="badge" id="bTodo" hidden></span></button>
+  <button class="nav" data-view="agent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Pedidos al agente<span class="count" id="cReq"></span></button>
+  <button class="nav" data-view="videos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg>Videos<span class="badge" id="bVideos" hidden></span></button>
+  <button class="nav" data-view="metrics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Métricas</button>
+  <div class="group">Registros</div>
+  <button class="nav" data-view="apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>Postulaciones<span class="count" id="cApps"></span></button>
+  <button class="nav" data-view="people"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Reclutadores<span class="badge" id="bPeople" hidden></span></button>
+  <div class="foot" id="lastRun">Cargando…</div>
+</aside>
+<main>
+  <div class="notice" id="notice" hidden></div>
+
+  <section class="view" id="v-todo">
+    <header>Te toca <span class="sub">lo urgente primero</span></header>
+    <div class="wrap"><div class="cards" id="todo"><div class="empty">Cargando tus pendientes…</div></div></div>
+  </section>
+
+  <section class="view" id="v-agent" hidden>
+    <header>Pedidos al agente <span class="sub">se leen en cada revisión programada</span></header>
+    <div class="wrap">
+      <form class="compose" id="reqForm">
+        <textarea id="reqText" placeholder="Ej: aplica a https://… / ya hablé con la empresa X, pásala a entrevista / busca roles de SRE en Europa"></textarea>
+        <div class="row">
+          <select class="btn" id="reqKind">
+            <option>Aplicar a esta oferta</option><option>Actualizar un proceso</option><option>Buscar este tipo de trabajo</option><option>Otro</option>
+          </select>
+          <button class="btn primary" type="submit" id="reqSend">Enviar al agente</button>
+          <span class="saved" id="reqSaved" hidden>Enviado</span>
+        </div>
+      </form>
+      <div class="cards" id="reqs"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-videos" hidden>
+    <header>Videos <span class="sub">guion, teleprompter y dónde subir cada uno</span></header>
+    <div class="wrap">
+      <div class="vhow">
+        <p>Graba y deja el archivo en <code>resume-workspace/job-hunt/videos/</code> o pásame el link de Loom. Escríbeme "listo, grabé X" y lo envío. Los que se graban dentro de la web de la empresa los envías tú ahí mismo.</p>
+        <div class="row"><button class="btn" id="copyCmd">Copiar comando de 60 s (solo cámara)</button><span class="muted">Cámara y pantalla: OBS. Loom gratis corta a los 5 min.</span></div>
+      </div>
+      <div class="cards" id="videos"><div class="empty">Cargando videos…</div></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-metrics" hidden>
+    <header>Métricas <span class="sub">de postulación a oferta</span></header>
+    <div class="wrap"><div class="metrics" id="metrics"><div class="empty">Cargando métricas…</div></div></div>
+  </section>
+
+  <section class="view" id="v-apps" hidden>
+    <header>Postulaciones <span class="sub">clic en una fila para ver detalles y captura</span></header>
+    <div class="bar">
+      <select class="btn" id="fStatus"><option value="">Estado: todos</option></select>
+      <select class="btn" id="fArea"><option value="">Área: todas</option></select>
+      <select class="btn" id="fSource"><option value="">Fuente: todas</option></select>
+      <input class="btn dashed" id="fText" type="search" placeholder="Buscar empresa o cargo">
+    </div>
+    <div class="wrap"><table>
+      <thead><tr id="appsHead"></tr></thead>
+      <tbody id="apps"></tbody>
+      <tfoot><tr><td id="appsCount"></td><td colspan="8"></td></tr></tfoot>
+    </table></div>
+  </section>
+
+  <section class="view" id="v-people" hidden>
+    <header>Reclutadores</header>
+    <div class="wrap"><table>
+      <thead><tr><th>Persona</th><th>Empresa</th><th>Canal</th><th>Último mensaje</th><th>Estado</th><th>Nota</th></tr></thead>
+      <tbody id="people"></tbody>
+    </table></div>
+  </section>
+</main>
+</div>
+
+<div id="tp" hidden role="dialog" aria-label="Teleprompter">
+  <div class="tpbar"><b id="tpTitle">Teleprompter</b>
+    <button class="btn" id="tpPlay">Iniciar</button><button class="btn" id="tpSlower">Más lento</button>
+    <button class="btn" id="tpFaster">Más rápido</button><button class="btn" id="tpTop">Al inicio</button><button class="btn" id="tpClose">Cerrar</button></div>
+  <div id="tpText"></div><div class="guide"></div>
+</div>
+
+<div class="drawer-shade" id="shade" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="Detalle de la postulación"></aside>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => typeof u === "string" && (u.startsWith("https://") || u.startsWith("/_blob/")) ? u : "";
+const PALETTE = ["#5b6cff","#ff6b4a","#17a673","#b05cf0","#f2a20c","#1aa3c4","#e0457b","#4a4a55"];
+const hash = s => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+const avatar = (name, logo, lg) => {
+  const src = safeUrl(logo);
+  return `<span class="av${lg ? " lg" : ""}" style="background:${PALETTE[hash(name) % PALETTE.length]}">${src ? `<img src="${esc(src)}" alt="">` : esc(String(name || "?").trim()[0] || "?")}</span>`;
+};
+const STATUSES = ["Aplicado","Preselección completa","Recruiter respondió","Entrevista","Técnica","Final","Oferta","Borrador","Revisado","Rechazado","Cerrado"];
+const STATUS_COLOR = s => /oferta|offer/i.test(s) ? "green" : /entrevista|técnica|final|preselección|respondió|interview|technical|screen|replied/i.test(s) ? "red"
+  : /borrador|draft/i.test(s) ? "amber" : /rechaz|cerrad|reject|closed/i.test(s) ? "gray" : /revisado|reviewed/i.test(s) ? "purple" : "blue";
+const AREA_COLOR = { AI:"purple", Software:"blue", SRE:"teal", Cloud:"green", DevOps:"amber", Data:"pink" };
+const SOURCE_COLOR = { LinkedIn:"blue", Greenhouse:"green", Ashby:"purple", Torre:"amber", Lever:"teal" };
+const tag = (text, color) => text ? `<span class="tag ${color || "gray"}">${esc(text)}</span>` : "";
+
+const state = { apps: new Map(), actions: new Map(), contacts: new Map(), requests: new Map(), videos: new Map(), loaded: new Set() };
+let db = null, openAppId = null;
+
+document.querySelectorAll(".nav").forEach(n => n.addEventListener("click", () => {
+  document.querySelectorAll(".nav").forEach(x => x.classList.toggle("on", x === n));
+  document.querySelectorAll(".view").forEach(v => v.hidden = v.id !== "v-" + n.dataset.view);
+}));
+function notice(text) { $("notice").textContent = text; $("notice").hidden = !text; }
+
+// To-do
+function renderTodo() {
+  const open = [...state.actions.entries()].filter(([, a]) => !a.done)
+    .sort(([, a], [, b]) => (!!b.urgent - !!a.urgent) || String(a.since).localeCompare(String(b.since)));
+  const urgent = open.filter(([, a]) => a.urgent).length;
+  $("bTodo").textContent = urgent; $("bTodo").hidden = !urgent;
+  if (!state.loaded.has("actions")) return;
+  $("todo").innerHTML = open.length ? open.map(([id, a]) => `
+    <div class="card ${a.urgent ? "urgent" : ""}">
+      <div class="body">
+        <div class="meta">${tag(a.kind, a.urgent ? "red" : "gray")} desde ${esc(a.since)}</div>
+        <div class="t">${esc(a.title)}</div>
+        <div class="d">${esc(a.detail)}</div>
+      </div>
+      <div class="ops">
+        ${safeUrl(a.link) ? `<a class="btn" href="${esc(a.link)}" target="_blank" rel="noopener">Abrir ↗</a>` : ""}
+        <button class="btn primary" data-done="${esc(id)}">Hecho</button>
+      </div>
+    </div>`).join("") : `<div class="empty">Nada pendiente. Todo al día.</div>`;
+}
+$("todo").addEventListener("click", async e => {
+  const btn = e.target.closest("[data-done]"); if (!btn || !db) return;
+  btn.disabled = true;
+  try { await db.doc("actions/" + btn.dataset.done).update({ done: true, doneBy: "user", doneAt: new Date().toISOString() }); }
+  catch (err) { btn.disabled = false; notice("No se pudo marcar como hecho: " + (err?.message || err)); }
+});
+
+// Videos: one doc per pending intro video, with script, outline and where to upload
+function copyText(text, btn) {
+  const label = btn.textContent;
+  const ok = () => { btn.textContent = "Copiado"; setTimeout(() => btn.textContent = label, 1400); };
+  try { navigator.clipboard.writeText(text).then(ok, () => { btn.textContent = "Selecciona y copia"; }); } catch { btn.textContent = "Selecciona y copia"; }
+}
+const CMD60 = "ffmpeg -f v4l2 -framerate 30 -video_size 1280x720 -i /dev/video0 -f pulse -i default -t 60 -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a aac resume-workspace/job-hunt/videos/video.mp4";
+$("copyCmd").addEventListener("click", e => copyText(CMD60, e.target));
+function outlineText(v) { return (v.outline || []).map(o => o.t + "\n" + o.d).join("\n\n"); }
+function renderVideos() {
+  const list = [...state.videos.entries()].sort(([, a], [, b]) => (!!a.done - !!b.done) || (a.order ?? 99) - (b.order ?? 99));
+  const pending = list.filter(([, v]) => !v.done).length;
+  $("bVideos").textContent = pending; $("bVideos").hidden = !pending;
+  if (!state.loaded.has("videos")) return;
+  $("videos").innerHTML = list.length ? list.map(([id, v]) => `
+    <article class="vcard ${v.done ? "done" : v.urgent ? "urgent" : ""}">
+      <div class="top">
+        <div class="body">
+          <div class="t">${esc(v.name)}</div><div class="s">${esc(v.role)}</div>
+          <div class="meta" style="margin-top:6px">${tag(v.done ? "Hecho" : v.deadline, v.done ? "green" : v.urgent ? "red" : "gray")} ${tag(v.length, "blue")} ${tag(v.where, "gray")}</div>
+        </div>
+        <div class="ops row">
+          ${safeUrl(v.link) ? `<a class="btn primary" href="${esc(v.link)}" target="_blank" rel="noopener">${esc(v.linkText || "Abrir")} ↗</a>` : ""}
+          ${v.done ? "" : `<button class="btn" data-vdone="${esc(id)}">Hecho</button>`}
+        </div>
+      </div>
+      ${v.file ? `<div class="muted" style="font-size:13px">Archivo: <code>${esc(v.file)}</code></div>` : ""}
+      ${(v.steps || []).length ? `<div><h4>Pasos</h4><ol>${v.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol></div>` : ""}
+      ${v.tips ? `<div><h4>Lo que quieren oír</h4><div class="tips">${esc(v.tips)}</div></div>` : ""}
+      ${v.script ? `<div><div class="row" style="margin-bottom:6px"><h4 style="margin:0">Guion</h4><button class="btn" data-tp="${esc(id)}" data-kind="script">Teleprompter</button><button class="btn" data-copy="${esc(id)}">Copiar</button></div><div class="script">${esc(v.script)}</div></div>` : ""}
+      ${(v.outline || []).length ? `<div><div class="row" style="margin-bottom:6px"><h4 style="margin:0">Estructura</h4><button class="btn" data-tp="${esc(id)}" data-kind="outline">Teleprompter</button></div><ol>${v.outline.map(o => `<li><b>${esc(o.t)}:</b> ${esc(o.d)}</li>`).join("")}</ol></div>` : ""}
+      ${v.note ? `<div class="muted" style="font-size:13px">${esc(v.note)}</div>` : ""}
+    </article>`).join("") : `<div class="empty">No hay videos pendientes.</div>`;
+}
+$("videos").addEventListener("click", async e => {
+  const t = e.target;
+  if (t.dataset.tp) { const v = state.videos.get(t.dataset.tp); if (v) openTP(v.name, t.dataset.kind === "outline" ? outlineText(v) : v.script); return; }
+  if (t.dataset.copy) { const v = state.videos.get(t.dataset.copy); if (v) copyText(v.script, t); return; }
+  if (t.dataset.vdone && db) {
+    t.disabled = true;
+    try { await db.doc("videos/" + t.dataset.vdone).update({ done: true, doneBy: "user", doneAt: new Date().toISOString() }); }
+    catch (err) { t.disabled = false; notice("No se pudo marcar: " + (err?.message || err)); }
+  }
+});
+let tpSpeed = 1.2, tpRaf = null, tpLast = 0;
+try { tpSpeed = Number(localStorage.getItem("tp-speed")) || 1.2; } catch {}
+function tpStep(ts) { if (tpLast) $("tpText").scrollTop += tpSpeed * (ts - tpLast) / 16; tpLast = ts; tpRaf = requestAnimationFrame(tpStep); }
+function tpStart() { if (tpRaf) return; tpLast = 0; tpRaf = requestAnimationFrame(tpStep); $("tpPlay").textContent = "Pausar"; }
+function tpStop() { if (tpRaf) cancelAnimationFrame(tpRaf); tpRaf = null; $("tpPlay").textContent = "Iniciar"; }
+function openTP(name, text) { $("tpTitle").textContent = name; $("tpText").textContent = text || ""; $("tpText").scrollTop = 0; $("tp").hidden = false; tpStop(); }
+const tpSave = () => { try { localStorage.setItem("tp-speed", tpSpeed); } catch {} };
+$("tpPlay").onclick = () => tpRaf ? tpStop() : tpStart();
+$("tpFaster").onclick = () => { tpSpeed = Math.min(6, tpSpeed + 0.3); tpSave(); };
+$("tpSlower").onclick = () => { tpSpeed = Math.max(0.3, tpSpeed - 0.3); tpSave(); };
+$("tpTop").onclick = () => { $("tpText").scrollTop = 0; };
+$("tpClose").onclick = () => { tpStop(); $("tp").hidden = true; };
+document.addEventListener("keydown", e => { if ($("tp").hidden) return; if (e.key === " ") { e.preventDefault(); tpRaf ? tpStop() : tpStart(); } if (e.key === "Escape") { tpStop(); $("tp").hidden = true; } });
+
+// Requests to the agent
+function renderRequests() {
+  const list = [...state.requests.values()].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  const pending = list.filter(r => r.status !== "hecho").length;
+  $("cReq").textContent = pending || "";
+  if (!state.loaded.has("requests")) return;
+  $("reqs").innerHTML = list.length ? list.map(r => `
+    <div class="card">
+      <div class="body">
+        <div class="meta">${tag(r.kind, "blue")} ${tag(r.status === "hecho" ? "Hecho" : "Pendiente", r.status === "hecho" ? "green" : "amber")} ${esc(String(r.createdAt || "").slice(0, 16).replace("T", " "))}</div>
+        <div class="d">${esc(r.text)}</div>
+        ${r.response ? `<div class="d" style="margin-top:8px"><b>Agente:</b> ${esc(r.response)}</div>` : ""}
+      </div>
+    </div>`).join("") : `<div class="empty">Aún no has pedido nada. Escribe arriba y el agente lo toma en la próxima revisión.</div>`;
+}
+$("reqForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const text = $("reqText").value.trim();
+  if (!text || !db) return;
+  $("reqSend").disabled = true;
+  try {
+    await db.collection("requests").add({ text, kind: $("reqKind").value, status: "nuevo", createdAt: new Date().toISOString() });
+    $("reqText").value = ""; $("reqSaved").hidden = false; setTimeout(() => $("reqSaved").hidden = true, 2500);
+  } catch (err) { notice("No se pudo enviar: " + (err?.message || err)); }
+  $("reqSend").disabled = false;
+});
+
+// People
+function renderPeople() {
+  const list = [...state.contacts.values()].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const waiting = list.filter(c => c.needs_reply).length;
+  $("bPeople").textContent = waiting; $("bPeople").hidden = !waiting;
+  if (!state.loaded.has("contacts")) return;
+  $("people").innerHTML = list.map(c => `<tr>
+    <td class="co">${avatar(c.name)}${safeUrl(c.link) ? `<a class="link" href="${esc(c.link)}" target="_blank" rel="noopener">${esc(c.name)}</a>` : esc(c.name)}</td>
+    <td>${esc(c.company)}</td><td>${tag(c.channel, SOURCE_COLOR[c.channel])}</td><td>${esc(c.date)}</td>
+    <td>${c.needs_reply ? '<span class="dot hot"></span>Responder' : '<span class="dot ok"></span>Al día'}</td>
+    <td class="muted">${esc(c.note)}</td></tr>`).join("") || `<tr><td colspan="6" class="muted">Nadie ha escrito todavía.</td></tr>`;
+}
+
+// Applications
+const COLS = [["company","Empresa"],["role","Cargo"],["status","Estado"],["area","Área"],["source","Fuente"],["pay","Pago"],["date","Fecha"],["next","Siguiente paso"],["screenshot","Evidencia"]];
+let sortKey = "date", sortDir = -1;
+function head() {
+  $("appsHead").innerHTML = COLS.map(([k, label]) =>
+    `<th data-k="${k}">${label}${k === sortKey ? `<span class="arrow">${sortDir < 0 ? "▼" : "▲"}</span>` : ""}</th>`).join("");
+}
+$("appsHead").addEventListener("click", e => {
+  const k = e.target.closest("th")?.dataset.k; if (!k) return;
+  sortDir = k === sortKey ? -sortDir : 1; sortKey = k; head(); renderApps();
+});
+function refillFilter(id, key, label) {
+  const sel = $(id), cur = sel.value;
+  const vals = [...new Set([...state.apps.values()].map(a => a[key]).filter(Boolean))].sort();
+  sel.innerHTML = `<option value="">${label}</option>` + vals.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+  sel.value = vals.includes(cur) ? cur : "";
+}
+function renderApps() {
+  const all = [...state.apps.entries()];
+  $("cApps").textContent = all.length || "";
+  if (!state.loaded.has("apps")) { $("apps").innerHTML = `<tr><td colspan="9" class="muted">Cargando postulaciones…</td></tr>`; return; }
+  refillFilter("fStatus", "status", "Estado: todos"); refillFilter("fArea", "area", "Área: todas"); refillFilter("fSource", "source", "Fuente: todas");
+  const st = $("fStatus").value, ar = $("fArea").value, so = $("fSource").value, tx = $("fText").value.toLowerCase();
+  const rows = all.filter(([, a]) => (!st || a.status === st) && (!ar || a.area === ar) && (!so || a.source === so)
+      && (!tx || (a.company + " " + a.role).toLowerCase().includes(tx)))
+    .sort(([, a], [, b]) => sortDir * String(a[sortKey] ?? "").localeCompare(String(b[sortKey] ?? "")));
+  $("apps").innerHTML = rows.map(([id, a]) => `<tr data-id="${esc(id)}">
+    <td class="co">${avatar(a.company, a.logo)}${esc(a.company)}</td>
+    <td>${esc(a.role)}</td>
+    <td>${tag(a.status, STATUS_COLOR(a.status))}</td><td>${tag(a.area, AREA_COLOR[a.area])}</td>
+    <td>${tag(a.source, SOURCE_COLOR[a.source])}</td><td>${esc(a.pay)}</td>
+    <td class="muted">${esc(a.date)}</td><td class="muted">${esc(a.next)}</td>
+    <td class="cam">${safeUrl(a.screenshot) ? "Captura" : "Sin captura"}</td></tr>`).join("")
+    || `<tr><td colspan="9" class="muted">${all.length ? "Sin resultados con estos filtros." : "Todavía no hay postulaciones. El agente las agrega en cada revisión."}</td></tr>`;
+  $("appsCount").textContent = rows.length + " de " + all.length;
+  if (openAppId) renderDrawer(false);
+}
+["fStatus", "fArea", "fSource", "fText"].forEach(id => $(id).addEventListener("input", renderApps));
+$("apps").addEventListener("click", e => { const id = e.target.closest("tr[data-id]")?.dataset.id; if (id) { openAppId = id; renderDrawer(true); } });
+
+// Detail drawer
+function closeDrawer() { openAppId = null; $("drawer").hidden = true; $("shade").hidden = true; }
+$("shade").addEventListener("click", closeDrawer);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+function renderDrawer(fresh) {
+  const a = state.apps.get(openAppId); if (!a) return closeDrawer();
+  const d = $("drawer");
+  if (!fresh && d.contains(document.activeElement)) return; // keep the person's edits intact
+  const shot = safeUrl(a.screenshot), link = safeUrl(a.link);
+  const opts = STATUSES.includes(a.status) ? STATUSES : STATUSES.concat([a.status]);
+  d.innerHTML = `
+    <div class="hd">${avatar(a.company, a.logo, true)}
+      <div><div class="t">${esc(a.role)}</div><div class="s">${esc(a.company)}${a.location ? " · " + esc(a.location) : ""}</div></div>
+      <button class="btn x" id="dClose">Cerrar</button></div>
+    <div class="bd">
+      <dl class="kv">
+        <dt>Estado</dt><dd>${tag(a.status, STATUS_COLOR(a.status))}</dd>
+        <dt>Aplicado</dt><dd>${esc(a.date)} vía ${esc(a.source)}</dd>
+        <dt>Pago publicado</dt><dd>${esc(a.pay)}</dd>
+        <dt>Salario pedido</dt><dd>${esc(a.asked || "")}</dd>
+        <dt>CV usado</dt><dd>${esc(a.resume || "")}</dd>
+        <dt>Siguiente paso</dt><dd>${esc(a.next)}</dd>
+        <dt>Oferta</dt><dd>${link ? `<a class="link" href="${esc(link)}" target="_blank" rel="noopener">Abrir la oferta ↗</a>` : ""}</dd>
+      </dl>
+      ${a.summary ? `<div class="sec"><h4>Sobre el rol</h4><p>${esc(a.summary)}</p></div>` : ""}
+      ${a.answers ? `<div class="sec"><h4>Qué se respondió</h4><p>${esc(a.answers)}</p></div>` : ""}
+      <div class="sec"><h4>Captura de la postulación</h4>${shot ? `<a href="${esc(shot)}" target="_blank" rel="noopener"><img class="shot" src="${esc(shot)}" alt="Captura de la postulación a ${esc(a.company)}"></a>` : `<p class="muted">Sin captura: se envió antes de que existiera el registro de evidencias.</p>`}</div>
+      <div class="sec edit"><h4>Tu actualización</h4>
+        <select class="btn" id="dStatus">${opts.map(s => `<option${s === a.status ? " selected" : ""}>${esc(s)}</option>`).join("")}</select>
+        <textarea id="dNotes" placeholder="Notas para ti y para el agente: con quién hablaste, fechas, lo que te pidieron…">${esc(a.notes || "")}</textarea>
+        <div class="row"><button class="btn primary" id="dSave">Guardar</button><span class="saved" id="dSaved" hidden>Guardado. El agente lo verá en la próxima revisión.</span></div>
+      </div>
+    </div>`;
+  d.hidden = false; $("shade").hidden = false;
+  $("dClose").addEventListener("click", closeDrawer);
+  $("dSave").addEventListener("click", async () => {
+    if (!db) return;
+    $("dSave").disabled = true;
+    try {
+      await db.doc("apps/" + openAppId).update({ status: $("dStatus").value, notes: $("dNotes").value, updatedBy: "user", updatedAt: new Date().toISOString() });
+      $("dSaved").hidden = false; $("dSave").blur();
+    } catch (err) { notice("No se pudo guardar: " + (err?.message || err)); }
+    $("dSave").disabled = false;
+  });
+}
+
+// Metrics: funnel from application to offer, computed from apps statuses
+const STAGE = s => {
+  s = String(s || "");
+  if (/oferta|offer/i.test(s)) return "offer";
+  if (/entrevista|técnica|final|interview|technical/i.test(s)) return "interview";
+  if (/rechaz|cerrad|reject|closed/i.test(s)) return "rejected";
+  if (/en proceso|preselección|respondió|in process|screen|replied/i.test(s)) return "process";
+  if (/borrador|revisado|draft/i.test(s)) return "draft";
+  return "applied";
+};
+const SOURCE_GROUP = s => {
+  s = String(s || "").toLowerCase();
+  if (/correo|email/.test(s)) return "Correo directo";
+  if (/linkedin/.test(s)) return "LinkedIn";
+  if (/greenhouse/.test(s)) return "Greenhouse";
+  if (/ashby/.test(s)) return "Ashby";
+  if (/lever/.test(s)) return "Lever";
+  if (/torre/.test(s)) return "Torre";
+  if (/workable/.test(s)) return "Workable";
+  return "Otro";
+};
+const pct = (n, d) => d ? Math.round(n * 100 / d) + "%" : "0%";
+function breakdown(apps, keyFn) {
+  const m = new Map();
+  apps.forEach(a => {
+    const k = keyFn(a) || "Sin dato", st = STAGE(a.status);
+    const r = m.get(k) || { k, n: 0, resp: 0, inter: 0 };
+    r.n++; if (st !== "applied") r.resp++; if (st === "interview" || st === "offer") r.inter++;
+    m.set(k, r);
+  });
+  return [...m.values()].sort((a, b) => b.n - a.n);
+}
+function renderMetrics() {
+  if (!state.loaded.has("apps")) return;
+  const apps = [...state.apps.values()].filter(a => STAGE(a.status) !== "draft");
+  const c = { applied: 0, process: 0, interview: 0, offer: 0, rejected: 0 };
+  apps.forEach(a => c[STAGE(a.status)]++);
+  const total = apps.length, responses = total - c.applied, interviews = c.interview + c.offer;
+  const recruiters = state.contacts.size;
+  const kpi = (n, l, r) => `<div class="kpi"><div class="n">${esc(n)}</div><div class="l">${esc(l)}</div>${r ? `<div class="r">${esc(r)}</div>` : ""}</div>`;
+  const today = new Date(), days = [];
+  for (let i = 13; i >= 0; i--) { const d = new Date(today); d.setDate(d.getDate() - i); days.push(d.toLocaleDateString("en-CA")); }
+  const perDay = days.map(d => apps.filter(a => String(a.date || "").slice(0, 10) === d).length);
+  const max = Math.max(1, ...perDay);
+  const last7 = perDay.slice(7).reduce((s, v) => s + v, 0);
+  const funnel = [["Postulaciones", total, ""], ["Respuestas", responses, ""], ["En proceso", c.process, "g"], ["Entrevistas", interviews, "g"], ["Ofertas", c.offer, "g"], ["Rechazos", c.rejected, "m"]];
+  const table = (title, rows) => `<div class="panel"><h3>${esc(title)}</h3><table class="mt"><thead><tr><th></th><th>Postulaciones</th><th>Respuestas</th><th>Entrevistas</th><th>Tasa de respuesta</th></tr></thead><tbody>${
+    rows.map(r => `<tr><td class="co">${esc(r.k)}</td><td>${r.n}</td><td>${r.resp}</td><td>${r.inter}</td><td>${pct(r.resp, r.n)}</td></tr>`).join("")}</tbody></table></div>`;
+  $("metrics").innerHTML = `
+    <div class="kpis">
+      ${kpi(total, "Postulaciones", last7 + " en los últimos 7 días")}
+      ${kpi(pct(responses, total), "Tasa de respuesta", responses + " respondieron (incluye rechazos)")}
+      ${kpi(interviews, "Entrevistas", pct(interviews, total) + " de las postulaciones")}
+      ${kpi(c.offer, "Ofertas", c.process + " procesos activos")}
+      ${kpi(recruiters, "Reclutadores", "te escribieron o respondieron")}
+    </div>
+    <div class="panel"><h3>Embudo</h3><div class="funnel">${funnel.map(([l, n, cls]) =>
+      `<div class="frow"><span>${esc(l)}</span><div class="track"><div class="fill ${cls}" style="width:${total ? Math.max(n ? 1 : 0, n * 100 / total) : 0}%"></div></div><span class="muted">${n} · ${pct(n, total)}</span></div>`).join("")}</div></div>
+    <div class="panel"><h3>Postulaciones por día (últimos 14 días)</h3>
+      <div class="days">${perDay.map(v => `<div class="day"><span class="v">${v || ""}</span><div class="b" style="height:${v * 100 / max}%"></div></div>`).join("")}</div>
+      <div class="dlabels">${days.map(d => `<span>${esc(d.slice(8) + "/" + d.slice(5, 7))}</span>`).join("")}</div></div>
+    ${table("Por fuente", breakdown(apps, a => SOURCE_GROUP(a.source)))}
+    ${table("Por área", breakdown(apps, a => a.area))}`;
+}
+
+// Data wiring
+function listen(name, render) {
+  const timer = setTimeout(() => { if (!state.loaded.has(name)) notice("Los datos tardan en llegar. Revisa tu conexión."); }, 10000);
+  db.collection(name).onSnapshot(snap => {
+    clearTimeout(timer);
+    snap.docChanges().forEach(ch => ch.type === "removed" ? state[name].delete(ch.doc.id) : state[name].set(ch.doc.id, { ...ch.doc.data() }));
+    if (!snap.metadata?.fromCache || snap.docs.length) state.loaded.add(name);
+    render();
+  }, err => { clearTimeout(timer); notice("No se pudieron leer los datos (" + (err?.code || "error") + ")."); });
+}
+head(); renderApps();
+(async () => {
+  db = await window.claude?.use?.("db");
+  if (!db) { notice("Abre esta página en claude.ai con tu cuenta para ver y editar los datos."); $("lastRun").textContent = ""; return; }
+  listen("actions", renderTodo); listen("requests", renderRequests); listen("videos", renderVideos);
+  listen("contacts", () => { renderPeople(); renderMetrics(); });
+  listen("apps", () => { renderApps(); renderMetrics(); });
+  db.doc("meta/status").onSnapshot(s => { const m = s.exists ? s.data() : null; $("lastRun").textContent = m ? "Última revisión: " + m.last_run : "Sin revisiones todavía"; },
+    () => { $("lastRun").textContent = ""; });
+})();
+</script>
